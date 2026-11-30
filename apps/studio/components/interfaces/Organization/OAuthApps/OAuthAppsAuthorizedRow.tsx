@@ -1,19 +1,19 @@
 import { EyeIcon, MoreVerticalIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import {
-  AlertDialog,
   Button,
-  Dialog,
+  AlertDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Sheet,
   TableCell,
   TableRow,
 } from 'ui'
 
-import { OAuthAppsMemberGrantsDialogContent } from './OAuthAppsMemberGrantsDialogContent'
+import { OAuthAppsGrantDetailsSheet } from './OAuthAppsGrantDetailsSheet'
 import { OAuthAppsRevokeDialogContent } from './OAuthAppsRevokeDialogContent'
 import { OAuthApproval, OAuthApprovalTarget } from '@/data/oauth-apps/oauth-apps-approvals-query'
 
@@ -31,7 +31,7 @@ export const OAuthAppsAuthorizedRow = ({
   onFocusFallback,
 }: OAuthAppsAuthorizedRowProps) => {
   const [dialogContent, setDialogContent] = useState<'grants' | 'revoke' | null>(null)
-  const AccessRoot = dialogContent === 'revoke' ? AlertDialog : Dialog
+  const AccessRoot = dialogContent === 'revoke' ? AlertDialog : Sheet
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null)
   const returnFocusRef = useRef<HTMLButtonElement | null>(null)
 
@@ -94,7 +94,6 @@ export const OAuthAppsAuthorizedRow = ({
           >
             {approval.attributes.app.name}
           </button>
-          <p className="min-w-0 text-foreground-lighter font-mono">{approval.id}</p>
         </div>
       </TableCell>
       <TableCell>{getGrantTargetLabel(approval.attributes.target)}</TableCell>
@@ -129,8 +128,9 @@ export const OAuthAppsAuthorizedRow = ({
             </DropdownMenuContent>
           </DropdownMenu>
           {dialogContent === 'grants' && (
-            <OAuthAppsMemberGrantsDialogContent
+            <OAuthAppsGrantDetailsSheet
               approval={approval}
+              onRevoke={canRevoke ? handleOpenRevoke : undefined}
               onCloseAutoFocus={preventDefault}
             />
           )}
